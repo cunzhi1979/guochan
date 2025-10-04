@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>坐标平移练习系统</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3b82f6',
+                        secondary: '#10b981',
+                        accent: '#6366f1',
+                        danger: '#ef4444',
+                        warning: '#f59e0b',
+                        info: '#06b6d4',
+                        dark: '#1e293b',
+                        light: '#f8fafc'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .shadow-custom {
+                box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            }
+            .bg-gradient-custom {
+                background: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%);
+            }
+            .card-hover {
+                transition: transform 0.3s ease, box-shadow 0.3s ease;
+            }
+            .card-hover:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            }
+            .input-focus {
+                @apply focus:ring-2 focus:ring-primary/50 focus:border-primary focus:outline-none;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen font-sans">
+    <!-- 顶部导航 -->
+    <header class="bg-white shadow-md sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="bg-gradient-custom text-white p-2 rounded-lg">
+                    <i class="fa fa-calculator text-xl"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-dark">坐标平移练习系统</h1>
+            </div>
+            <nav>
+                <ul class="flex space-x-6">
+                    <li><button id="studentBtn" class="px-4 py-2 rounded-lg bg-primary text-white font-medium hover:bg-primary/90 transition">学生端</button></li>
+                    <li><button id="teacherBtn" class="px-4 py-2 rounded-lg bg-white text-primary border border-primary font-medium hover:bg-primary/5 transition">教师端</button></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 py-8">
+        <!-- 学生端界面 -->
+        <section id="studentSection" class="max-w-3xl mx-auto">
+            <div class="bg-white rounded-xl shadow-custom p-6 md:p-8 card-hover">
+                <h2 class="text-2xl font-bold text-center text-dark mb-8">坐标平移练习</h2>
+                
+                <!-- 班级选择 -->
+                <div class="mb-6">
+                    <label for="classSelect" class="block text-sm font-medium text-gray-700 mb-2">选择班级</label>
+                    <div class="relative">
+                        <select id="classSelect" class="w-full px-4 py-3 rounded-lg border border-gray-300 input-focus bg-white appearance-none cursor-pointer">
+                            <option value="24测1">24测1</option>
+                            <option value="24测2">24测2</option>
+                            <option value="24摄影1">24摄影1</option>
+                            <option value="24摄影2">24摄影2</option>
+                        </select>
+                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-gray-500">
+                            <i class="fa fa-chevron-down"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 姓名输入 -->
+                <div class="mb-6">
+                    <label for="studentName" class="block text-sm font-medium text-gray-700 mb-2">输入姓名</label>
+                    <input type="text" id="studentName" class="w-full px-4 py-3 rounded-lg border border-gray-300 input-focus" placeholder="请输入您的姓名">
+                </div>
+
+                <!-- 坐标显示区域 -->
+                <div class="bg-gray-50 rounded-lg p-6 mb-6">
+                    <h3 class="text-lg font-semibold text-gray-700 mb-4">平移后的坐标点</h3>
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
+                            <span class="font-medium text-gray-700">1号点坐标：</span>
+                            <span id="point1" class="text-primary font-mono">--, --</span>
+                        </div>
+                        <div class="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
+                            <span class="font-medium text-gray-700">2号点坐标：</span>
+                            <span id="point2" class="text-primary font-mono">--, --</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3号点输入 -->
+                <div class="mb-8">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">请输入3号点坐标</label>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <input type="number" id="point3x" step="0.001" class="w-full px-4 py-3 rounded-lg border border-gray-300 input-focus" placeholder="X坐标">
+                        </div>
+                        <div>
+                            <input type="number" id="point3y" step="0.001" class="w-full px-4 py-3 rounded-lg border border-gray-300 input-focus" placeholder="Y坐标">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 按钮区域 -->
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <button id="submitBtn" class="flex-1 bg-primary hover:bg-primary/90 text-white font-medium py-3 px-6 rounded-lg transition flex items-center justify-center gap-2">
+                        <i class="fa fa-check"></i>
+                        提交答案
+                    </button>
+                    <button id="refreshBtn" class="flex-1 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 font-medium py-3 px-6 rounded-lg transition flex items-center justify-center gap-2">
+                        <i class="fa fa-refresh"></i>
+                        重新生成
+                    </button>
+                </div>
+
+                <!-- 上传文件区域 -->
+                <div class="mt-6 text-center">
+                    <p class="text-sm text-gray-500 mb-2">如需使用自定义坐标数据，请上传小明.txt文件</p>
+                    <input type="file" id="fileInput" accept=".txt" class="hidden">
+                    <label for="fileInput" class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 cursor-pointer hover:bg-gray-50 transition">
+                        <i class="fa fa-upload mr-2"></i>选择文件
+                    </label>
+                </div>
+            </div>
+        </section>
+
+        <!-- 教师端界面 -->
+        <section id="teacherSection" class="hidden max-w-4xl mx-auto">
+            <div class="bg-white rounded-xl shadow-custom p-6 md:p-8 card-hover">
+                <h2 class="text-2xl font-bold text-center text-dark mb-8">答题数据统计</h2>
+                
+                <!-- 班级筛选 -->
+                <div class="mb-6">
+                    <label for="teacherClassFilter" class="block text-sm font-medium text-gray-700 mb-2">选择班级查看</label>
+                    <div class="relative">
+                        <select id="teacherClassFilter" class="w-full px-4 py-3 rounded-lg border border-gray-300 input-focus bg-white appearance-none cursor-pointer">
+                            <option value="all">所有班级</option>
+                            <option value="24测1">24测1</option>
+                            <option value="24测2">24测2</option>
+                            <option value="24摄影1">24摄影1</option>
+                            <option value="24摄影2">24摄影2</option>
+                        </select>
+                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-gray-500">
+                            <i class="fa fa-chevron-down"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 统计信息 -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+                    <div class="bg-blue-50 p-4 rounded-lg">
+                        <p class="text-sm text-gray-600">总答题人数</p>
+                        <p id="totalStudents" class="text-2xl font-bold text-primary">0</p>
+                    </div>
+                    <div class="bg-green-50 p-4 rounded-lg">
+                        <p class="text-sm text-gray-600">正确人数</p>
+                        <p id="correctStudents" class="text-2xl font-bold text-secondary">0</p>
+                    </div>
+                    <div class="bg-purple-50 p-4 rounded-lg">
+                        <p class="text-sm text-gray-600">正确率</p>
+                        <p id="accuracyRate" class="text-2xl font-bold text-accent">0%</p>
+                    </div>
+                </div>
+
+                <!-- 数据表格 -->
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">班级</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">姓名</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">答题结果</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">输入坐标</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">正确坐标</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dataTableBody" class="bg-white divide-y divide-gray-200">
+                            <tr>
+                                <td colspan="5" class="px-6 py-10 text-center text-gray-500">
+                                    <i class="fa fa-database text-4xl mb-3 opacity-30"></i>
+                                    <p>暂无答题数据</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- 导出按钮 -->
+                <div class="mt-6 flex justify-center">
+                    <button id="exportBtn" class="px-6 py-2 bg-gray-800 hover:bg-gray-700 text-white font-medium rounded-lg transition flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                        <i class="fa fa-download"></i>
+                        导出数据
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 结果提示框 -->
+    <div id="resultModal" class="fixed inset-0 flex items-center justify-center z-50 hidden">
+        <div class="absolute inset-0 bg-black bg-opacity-50"></div>
+        <div class="bg-white rounded-xl shadow-2xl p-6 md:p-8 max-w-md w-full mx-4 relative z-10 transform transition-all">
+            <div id="resultIcon" class="w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6 text-3xl"></div>
+            <h3 id="resultTitle" class="text-2xl font-bold text-center mb-4"></h3>
+            <p id="resultMessage" class="text-center text-gray-600 mb-8"></p>
+            <button id="resultCloseBtn" class="w-full bg-primary hover:bg-primary/90 text-white font-medium py-3 px-6 rounded-lg transition">
+                确定
+            </button>
+        </div>
+    </div>
+
+    <footer class="bg-gray-800 text-white py-8 mt-12">
+        <div class="container mx-auto px-4 text-center">
+            <p class="mb-2">坐标平移练习系统 &copy; 2024</p>
+            <p class="text-gray-400 text-sm">为学生提供坐标平移练习，为教师提供数据统计功能</p>
+        </div>
+    </footer>
+
+    <script>
+        // 示例坐标数据 - 当用户未提供小明.txt时使用
+        let originalPoints = {
+            point1: { x: 20.456, y: 3025814.234 },
+            point2: { x: 25.456, y: 3025856.345 },
+            point3: { x: 245.456, y: 3012814.234 }
+        };
+
+        let translationX = 0;
+        let translationY = 0;
+
+        // 页面元素
+        const studentSection = document.getElementById('studentSection');
+        const teacherSection = document.getElementById('teacherSection');
+        const studentBtn = document.getElementById('studentBtn');
+        const teacherBtn = document.getElementById('teacherBtn');
+        const classSelect = document.getElementById('classSelect');
+        const studentName = document.getElementById('studentName');
+        const point1 = document.getElementById('point1');
+        const point2 = document.getElementById('point2');
+        const point3x = document.getElementById('point3x');
+        const point3y = document.getElementById('point3y');
+        const submitBtn = document.getElementById('submitBtn');
+        const refreshBtn = document.getElementById('refreshBtn');
+        const fileInput = document.getElementById('fileInput');
+        const teacherClassFilter = document.getElementById('teacherClassFilter');
+        const dataTableBody = document.getElementById('dataTableBody');
+        const totalStudents = document.getElementById('totalStudents');
+        const correctStudents = document.getElementById('correctStudents');
+        const accuracyRate = document.getElementById('accuracyRate');
+        const exportBtn = document.getElementById('exportBtn');
+        const resultModal = document.getElementById('resultModal');
+        const resultIcon = document.getElementById('resultIcon');
+        const resultTitle = document.getElementById('resultTitle');
+        const resultMessage = document.getElementById('resultMessage');
+        const resultCloseBtn = document.getElementById('resultCloseBtn');
+
+        // 初始化函数
+        function init() {
+            // 从localStorage加载数据
+            loadData();
+            // 生成随机平移量
+            generateRandomTranslation();
+            // 应用平移并显示点坐标
+            applyTranslation();
+            // 添加事件监听器
+            addEventListeners();
+        }
+
+        // 生成随机平移量
+        function generateRandomTranslation() {
+            // 生成-5到5之间的随机平移量，保留3位小数
+            translationX = parseFloat((Math.random() * 10 - 5).toFixed(3));
+            translationY = parseFloat((Math.random() * 10 - 5).toFixed(3));
+        }
+
+        // 应用平移并显示点坐标
+        function applyTranslation() {
+            const translatedPoint1 = {
+                x: (originalPoints.point1.x + translationX).toFixed(3),
+                y: (originalPoints.point1.y + translationY).toFixed(3)
+            };
+            
+            const translatedPoint2 = {
+                x: (originalPoints.point2.x + translationX).toFixed(3),
+                y: (originalPoints.point2.y + translationY).toFixed(3)
+            };
+            
+            point1.textContent = `${translatedPoint1.x}, ${translatedPoint1.y}`;
+            point2.textContent = `${translatedPoint2.x}, ${translatedPoint2.y}`;
+        }
+
+        // 验证用户输入的3号点坐标
+        function validatePoint3(userX, userY) {
+            // 计算正确的3号点坐标
+            const correctX = originalPoints.point3.x + translationX;
+            const correctY = originalPoints.point3.y + translationY;
+            
+            // 计算误差
+            const errorX = Math.abs(userX - correctX);
+            const errorY = Math.abs(userY - correctY);
+            
+            // 如果误差在0.5以内，则认为正确
+            const isCorrect = errorX <= 0.5 && errorY <= 0.5;
+            
+            return {
+                isCorrect,
+                correctX: correctX.toFixed(3),
+                correctY: correctY.toFixed(3),
+                errorX: errorX.toFixed(3),
+                errorY: errorY.toFixed(3)
+            };
+        }
+
+        // 保存答题数据
+        function saveAnswer(className, name, isCorrect, userX, userY, correctX, correctY) {
+            // 获取现有数据
+            let answers = JSON.parse(localStorage.getItem('coordinateAnswers') || '[]');
+            
+            // 添加新数据
+            answers.push({
+                id: Date.now(),
+                className,
+                name,
+                isCorrect,
+                userX,
+                userY,
+                correctX,
+                correctY,
+                timestamp: new Date().toLocaleString('zh-CN')
+            });
+            
+            // 保存到localStorage
+            localStorage.setItem('coordinateAnswers', JSON.stringify(answers));
+            
+            // 更新教师端数据
+            updateTeacherData();
+        }
+
+        // 加载数据
+        function loadData() {
+            // 尝试从本地加载小明.txt文件（如果存在）
+            // 由于浏览器安全限制，这里只是预留接口
+            
+            // 更新教师端数据
+            updateTeacherData();
+        }
+
+        // 更新教师端数据
+        function updateTeacherData() {
+            // 获取筛选条件
+            const filterClass = teacherClassFilter.value;
+            
+            // 获取所有答题数据
+            const answers = JSON.parse(localStorage.getItem('coordinateAnswers') || '[]');
+            
+            // 根据筛选条件过滤数据
+            const filteredAnswers = filterClass === 'all' 
+                ? answers 
+                : answers.filter(answer => answer.className === filterClass);
+            
+            // 更新统计信息
+            const total = filteredAnswers.length;
+            const correct = filteredAnswers.filter(answer => answer.isCorrect).length;
+            const accuracy = total > 0 ? Math.round((correct / total) * 100) : 0;
+            
+            totalStudents.textContent = total;
+            correctStudents.textContent = correct;
+            accuracyRate.textContent = `${accuracy}%`;
+            
+            // 启用或禁用导出按钮
+            exportBtn.disabled = total === 0;
+            
+            // 更新表格数据
+            dataTableBody.innerHTML = '';
+            
+            if (filteredAnswers.length === 0) {
+                dataTableBody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="px-6 py-10 text-center text-gray-500">
+                            <i class="fa fa-database text-4xl mb-3 opacity-30"></i>
+                            <p>暂无答题数据</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            // 添加数据行
+            filteredAnswers.forEach(answer => {
+                const row = document.createElement('tr');
+                row.className = 'hover:bg-gray-50';
+                
+                const resultClass = answer.isCorrect ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800';
+                const resultText = answer.isCorrect ? '正确' : '错误';
+                const resultIcon = answer.isCorrect ? 'fa-check-circle' : 'fa-times-circle';
+                
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${answer.className}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${answer.name}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${resultClass}">
+                            <i class="fa ${resultIcon} mr-1"></i>${resultText}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 font-mono">${answer.userX}, ${answer.userY}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 font-mono">${answer.correctX}, ${answer.correctY}</td>
+                `;
+                
+                dataTableBody.appendChild(row);
+            });
+        }
+
+        // 导出数据
+        function exportData() {
+            const answers = JSON.parse(localStorage.getItem('coordinateAnswers') || '[]');
+            
+            if (answers.length === 0) return;
+            
+            // 构建CSV内容
+            let csvContent = '班级,姓名,答题结果,输入坐标X,输入坐标Y,正确坐标X,正确坐标Y,提交时间\n';
+            
+            answers.forEach(answer => {
+                const result = answer.isCorrect ? '正确' : '错误';
+                csvContent += `${answer.className},${answer.name},${result},${answer.userX},${answer.userY},${answer.correctX},${answer.correctY},${answer.timestamp}\n`;
+            });
+            
+            // 创建Blob并下载
+            const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            
+            link.setAttribute('href', url);
+            link.setAttribute('download', `坐标平移练习数据_${new Date().toLocaleDateString('zh-CN').replace(/\//g, '-')}.csv`);
+            link.style.visibility = 'hidden';
+            
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // 显示结果提示框
+        function showResult(isCorrect, message) {
+            resultIcon.className = `w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6 text-3xl ${isCorrect ? 'bg-green-100 text-green-500' : 'bg-red-100 text-red-500'}`;
+            resultIcon.innerHTML = isCorrect ? '<i class="fa fa-check"></i>' : '<i class="fa fa-times"></i>';
+            resultTitle.textContent = isCorrect ? '回答正确！' : '回答错误';
+            resultTitle.className = `text-2xl font-bold text-center mb-4 ${isCorrect ? 'text-green-600' : 'text-red-600'}`;
+            resultMessage.textContent = message;
+            
+            resultModal.classList.remove('hidden');
+        }
+
+        // 解析小明.txt文件
+        function parseCoordinateFile(fileContent) {
+            try {
+                // 匹配文件中的坐标数据
+                // 格式示例: 1号点（20.456，3025814.234）、2号点（25.456，3025856.345）和14号点（245.456，3012814.234）
+                const point1Match = fileContent.match(/1号点\（([\d.]+)，([\d.]+)\）/);
+                const point2Match = fileContent.match(/2号点\（([\d.]+)，([\d.]+)\）/);
+                const point3Match = fileContent.match(/14号点\（([\d.]+)，([\d.]+)\）/) || fileContent.match(/3号点\（([\d.]+)，([\d.]+)\）/);
+                
+                if (point1Match && point2Match && point3Match) {
+                    originalPoints = {
+                        point1: { x: parseFloat(point1Match[1]), y: parseFloat(point1Match[2]) },
+                        point2: { x: parseFloat(point2Match[1]), y: parseFloat(point2Match[2]) },
+                        point3: { x: parseFloat(point3Match[1]), y: parseFloat(point3Match[2]) }
+                    };
+                    
+                    // 重新生成平移量并应用
+                    generateRandomTranslation();
+                    applyTranslation();
+                    
+                    showResult(true, '坐标数据加载成功！');
+                } else {
+                    showResult(false, '文件格式不正确，请检查小明.txt文件中的坐标格式。');
+                }
+            } catch (error) {
+                showResult(false, '文件解析错误：' + error.message);
+            }
+        }
+
+        // 添加事件监听器
+        function addEventListeners() {
+            // 切换学生端和教师端
+            studentBtn.addEventListener('click', () => {
+                studentSection.classList.remove('hidden');
+                teacherSection.classList.add('hidden');
+                studentBtn.classList.remove('bg-white', 'text-primary', 'border', 'border-primary');
+                studentBtn.classList.add('bg-primary', 'text-white');
+                teacherBtn.classList.remove('bg-primary', 'text-white');
+                teacherBtn.classList.add('bg-white', 'text-primary', 'border', 'border-primary');
+            });
+            
+            teacherBtn.addEventListener('click', () => {
+                studentSection.classList.add('hidden');
+                teacherSection.classList.remove('hidden');
+                teacherBtn.classList.remove('bg-white', 'text-primary', 'border', 'border-primary');
+                teacherBtn.classList.add('bg-primary', 'text-white');
+                studentBtn.classList.remove('bg-primary', 'text-white');
+                studentBtn.classList.add('bg-white', 'text-primary', 'border', 'border-primary');
+                // 更新教师端数据
+                updateTeacherData();
+            });
+            
+            // 提交答案
+            submitBtn.addEventListener('click', () => {
+                const className = classSelect.value;
+                const name = studentName.value.trim();
+                const userX = parseFloat(point3x.value);
+                const userY = parseFloat(point3y.value);
+                
+                // 验证输入
+                if (!name) {
+                    showResult(false, '请输入您的姓名！');
+                    return;
+                }
+                
+                if (isNaN(userX) || isNaN(userY)) {
+                    showResult(false, '请输入有效的3号点坐标！');
+                    return;
+                }
+                
+                // 验证坐标
+                const result = validatePoint3(userX, userY);
+                
+                // 保存答案
+                saveAnswer(className, name, result.isCorrect, userX.toFixed(3), userY.toFixed(3), result.correctX, result.correctY);
+                
+                // 显示结果
+                const message = result.isCorrect 
+                    ? `太棒了！您的回答正确。\n误差：X=${result.errorX}, Y=${result.errorY}`
+                    : `很遗憾，您的回答不正确。\n正确坐标：(${result.correctX}, ${result.correctY})`;
+                
+                showResult(result.isCorrect, message);
+            });
+            
+            // 重新生成
+            refreshBtn.addEventListener('click', () => {
+                generateRandomTranslation();
+                applyTranslation();
+                point3x.value = '';
+                point3y.value = '';
+            });
+            
+            // 关闭结果提示框
+            resultCloseBtn.addEventListener('click', () => {
+                resultModal.classList.add('hidden');
+            });
+            
+            // 点击遮罩关闭提示框
+            resultModal.addEventListener('click', (e) => {
+                if (e.target === resultModal) {
+                    resultModal.classList.add('hidden');
+                }
+            });
+            
+            // 班级筛选
+            teacherClassFilter.addEventListener('change', updateTeacherData);
+            
+            // 导出数据
+            exportBtn.addEventListener('click', exportData);
+            
+            // 文件上传
+            fileInput.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        parseCoordinateFile(event.target.result);
+                    };
+                    reader.readAsText(file, 'utf-8');
+                }
+                // 重置文件输入，以便可以重复选择同一文件
+                fileInput.value = '';
+            });
+        }
+
+        // 初始化应用
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
